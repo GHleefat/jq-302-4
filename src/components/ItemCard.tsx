@@ -10,8 +10,19 @@ interface ItemCardProps {
 }
 
 export const ItemCard = ({ item }: ItemCardProps) => {
-  const { currentItem, isNegotiating, updateItemPrice } = useGameStore();
-  const isSelected = currentItem?.id === item.id && isNegotiating;
+  const {
+    currentItem,
+    isNegotiating,
+    updateItemPrice,
+    isBundleOffer,
+    bundleItems,
+  } = useGameStore();
+  const isSingleSelected = currentItem?.id === item.id && isNegotiating;
+  const isBundleSelected =
+    isBundleOffer &&
+    isNegotiating &&
+    bundleItems.some((bi) => bi.id === item.id);
+  const isSelected = isSingleSelected || isBundleSelected;
   const [isEditing, setIsEditing] = useState(false);
   const [tempPrice, setTempPrice] = useState(item.listPrice);
 
@@ -43,9 +54,11 @@ export const ItemCard = ({ item }: ItemCardProps) => {
         "relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300",
         "border-2 hover:shadow-lg hover:-translate-y-1",
         item.isSold ? "opacity-50 grayscale" : "",
-        isSelected
-          ? "border-orange-500 ring-2 ring-orange-300 scale-105"
-          : "border-transparent",
+        isBundleSelected
+          ? "border-purple-500 ring-2 ring-purple-300 scale-105"
+          : isSelected
+            ? "border-orange-500 ring-2 ring-orange-300 scale-105"
+            : "border-transparent",
       )}
     >
       {item.isSold && (
